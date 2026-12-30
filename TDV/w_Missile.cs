@@ -7,6 +7,7 @@
 * Changes (2026, forum report): a radar station aims its missile where the player will be (RadarTower.aimAt).
 * Changes (2026, forum request): with classic flight, "Missile guidance: heat-seeking" steers locked missiles (steer).
 * Changes (2026, forum report): a missile chasing an aircraft loses it when the aircraft gets outside its seeker cone (seekerHolds).
+* Changes (2026): a hit does 100 to 250 damage (MinDamage, MaxDamage); it was 0 to 300, so a direct hit could do nothing.
 */
 using System;
 using System.IO;
@@ -31,6 +32,8 @@ namespace TDV
 		public const float MaxMissileG = 30f;
 		/// <summary>How far off the missile's nose (either side) its seeker can still see an aircraft, in degrees.</summary>
 		public const float SeekerConeDegrees = 45f;
+		/// <summary>The least and most damage a hit does.</summary>
+		public const int MinDamage = 100, MaxDamage = 250;
 		private bool seekerAcquired; // the aircraft has been inside the seeker cone
 		private bool seekerLost; // the aircraft got out of the cone; the missile now flies straight
 
@@ -78,7 +81,7 @@ namespace TDV
 				missileSound.stop();
 				missileHitSound = target.loadSound(target.soundPath + "m3-" + Common.getRandom(1, 3) + ".wav");
 				target.playSound(missileHitSound, true, false);
-				fireHitEvent(target, Common.getRandom(300));
+				fireHitEvent(target, Common.getRandom(MinDamage, MaxDamage));
 				finished = true;
 				return;
 			}

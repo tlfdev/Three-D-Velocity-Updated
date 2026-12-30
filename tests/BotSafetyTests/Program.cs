@@ -812,6 +812,30 @@ static class Program
 		WithSounds(() => { atJet = new Missile(jet.weapon); atJet.lockOn(other); atJet.use(); atJet.onTick(); });
 		Check("A missile at a jet still flies where it was aimed", atJet.direction == 0, "heading " + atJet.direction);
 
+		// Standard missile damage: every hit does 100 to 250 points, and the target loses exactly that.
+		int least = int.MaxValue, most = 0, wrongLoss = 0, misses = 0;
+		for (int i = 0; i < 1000; i++) {
+			int dealt = -1;
+			other.setDamagePoints(2000);
+			WithSounds(() => {
+				Missile hitter = new Missile(jet.weapon);
+				hitter.eventHit += (sender, target, amount, type) => { if (target == other) dealt = amount; };
+				hitter.eventHit += jet.weapon.eventHit;
+				hitter.lockOn(other);
+				hitter.x = other.x; hitter.y = other.y; hitter.z = other.z;
+				hitter.onTick();
+			});
+			if (dealt < 0) { misses++; continue; }
+			least = Math.Min(least, dealt);
+			most = Math.Max(most, dealt);
+			if (other.damage != 2000 - dealt)
+				wrongLoss++;
+		}
+		Check("A standard missile on top of a jet hits it", misses == 0, misses + " misses");
+		Check("A standard missile does 100 to 250 damage", least >= 100 && least < 110 && most <= 250 && most > 240, least + " to " + most);
+		Check("The jet loses exactly the damage the missile does", wrongLoss == 0, wrongLoss + " wrong");
+		other.setDamagePoints(2000);
+
 		// "Missile guidance: heat-seeking" (classic flight): a locked missile turns toward its target, a little each
 		// tick, jets and ground targets alike. Training keeps straight missiles; online the game's setting applies.
 		bool oldSeek = Options.heatSeekingMissiles;
